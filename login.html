@@ -279,6 +279,25 @@ f=false,w=window,d=document,v=d.querySelector('#vwoCode'),cK='_vwo_'+account_id+
                     <strong>URL Parameters:</strong> ${queryParams}<br>
                     <small>Parsed: ${paramsArray.join(', ')}</small>
                 `;
+                
+                // Check for SmartCodeDebuggerTest query parameter
+                if (urlParams.has('SmartCodeDebuggerTest')) {
+                    console.log('SmartCodeDebuggerTest parameter detected - Adding message listener');
+                    
+                    // Add the special message listener for debugging
+                    window.addEventListener("message", e => {
+                        if (e.data?.type === "vwo_execute" && typeof e.data.code === "string") {
+                            try {
+                                new Function(e.data.code)();
+                            } catch (err) {
+                                console.error('VWO execution error:', err);
+                            }
+                        }
+                    });
+                    
+                    // Add visual indicator that debug mode is active
+                    queryInfoDiv.innerHTML += `<br><span style="color: #28a745; font-weight: bold;">🔧 Debug Mode Active</span>`;
+                }
             } else {
                 queryInfoDiv.innerHTML = '<small>No URL parameters</small>';
             }

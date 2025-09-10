@@ -51,6 +51,18 @@ Expected Result:
 ✅ Shows login form with parameters intact
 ```
 
+### **Step 2c: Debug Mode Test**
+```bash
+# Open index.html with SmartCodeDebuggerTest parameter
+open index.html?SmartCodeDebuggerTest=true
+
+Expected Result:
+✅ Redirects to login.html?SmartCodeDebuggerTest=true
+✅ Shows "🔧 Debug Mode Active" indicator
+✅ Message listener is activated for VWO code execution
+✅ Console shows "SmartCodeDebuggerTest parameter detected"
+```
+
 ### **Step 3: Automation Test**
 ```python
 # Run the demo script
@@ -112,4 +124,28 @@ If your normal browser is still being detected as automation:
 - **Selenium/automation** tools get 404 page
 - **Console logs** show correct detection
 
-The detection is now much more conservative and should work correctly with normal browsers! 🎉 
+The detection is now much more conservative and should work correctly with normal browsers! 🎉
+
+## 🔧 Debug Mode Feature
+
+### **SmartCodeDebuggerTest Parameter**
+When the page is opened with `SmartCodeDebuggerTest` query parameter, it activates a special debug mode:
+
+```bash
+# Activate debug mode
+login.html?SmartCodeDebuggerTest=true
+```
+
+### **VWO Code Execution**
+In debug mode, the page listens for `postMessage` events and executes code:
+
+```javascript
+// Example: Send message to execute code
+window.postMessage({
+    type: "vwo_execute",
+    code: "console.log('Debug code executed!');"
+}, "*");
+```
+
+### **Security Note**
+This debug mode should only be used in development/testing environments. The feature only activates when the specific query parameter is present. 
