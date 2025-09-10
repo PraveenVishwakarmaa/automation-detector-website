@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        // Accurate Automated Browser Detection (Fixed for Normal Browsers)
+        function detectAutomatedBrowser() {
+            // Method 1: navigator.webdriver (Most reliable indicator)
+            if (navigator.webdriver === true) {
+                return { detected: true, method: 'navigator.webdriver' };
+            }
+
+            // Method 2: Check for automation-specific properties (High confidence)
+            const automationProps = [
+                '__webdriver_evaluate', '__selenium_evaluate',
+                '__webdriver_script_function', '__webdriver_script_func',
+                '__webdriver_script_fn', '__fxdriver_evaluate',
+                '__driver_unwrapped', '__webdriver_unwrapped',
+                '__driver_evaluate', '__selenium_unwrapped',
+                '__fxdriver_unwrapped'
+            ];
+
+            for (let prop of automationProps) {
+                if (navigator[prop] !== undefined) {
+                    return { detected: true, method: `navigator.${prop}` };
+                }
+            }
+
+            // Method 3: Check for automation framework properties (High confidence)
+            const automationFrameworks = [
+                'callPhantom', '_phantom', 'phantom', '__nightmare',
+                'nightmare', 'domAutomation', 'domAutomationController'
+            ];
+
+            for (let prop of automationFrameworks) {
+                if (window[prop] !== undefined) {
+                    return { detected: true, method: `window.${prop}` };
+                }
+            }
+
+            // Method 4: User agent analysis (High confidence)
+            const userAgent = navigator.userAgent.toLowerCase();
+            const automationPatterns = [
+                'headlesschrome', 'phantomjs', 'selenium', 'webdriver',
+                'automation', 'puppeteer', 'playwright', 'chromedriver'
+            ];
+
+            for (let pattern of automationPatterns) {
+                if (userAgent.includes(pattern)) {
+                    return { detected: true, method: `useragent:${pattern}` };
+                }
+            }
+
+            // Method 5: Check for Node.js properties in browser (shouldn't exist)
+            if (typeof window.Buffer === 'function' || 
+                typeof window.emit === 'function' || 
+                typeof window.spawn === 'function') {
+                return { detected: true, method: 'node-properties' };
+            }
+
+            // Method 6: WebGL software rendering detection
+            try {
+                const canvas = document.createElement('canvas');
+                const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+                if (gl) {
+                    const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+                    if (debugInfo) {
+                        const renderer = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
+                        if (renderer && (renderer.includes('SwiftShader') || renderer.includes('llvmpipe'))) {
+                            return { detected: true, method: 'webgl-software-renderer' };
+                        }
+                    }
+                }
+            } catch (e) {
+                // Ignore errors
+            }
+
+            // All checks passed - likely a normal browser
+            return { detected: false, method: 'none' };
+        }
+
+        // Initialize detection immediately
+        (function() {
+            const detection = detectAutomatedBrowser();
+            
+            if (detection.detected) {                
+                // Immediate redirect to 404 page (GitHub Pages will serve with HTTP 404)
+                window.location.replace('/404');
+            } else {
+                // Redirect to login page
+                window.location.replace('login.html');
+            }
+        })();
+
+        // Anti-tampering protection
+        Object.defineProperty(navigator, 'webdriver', {
+            get: () => undefined,
+            configurable: true
+        });
+    </script>
+    <title>Secure Portal</title>
+</head>
+<body>
+    
+</body>
+</html> 

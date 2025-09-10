@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 Not Found</title>
+    <meta name="robots" content="noindex, nofollow">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .error-404 {
+            text-align: center;
+            padding: 50px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 90%;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .error-404 h1 {
+            color: #e74c3c;
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .error-404 h2 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 2rem;
+        }
+
+        .error-404 p {
+            color: #666;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .error-code {
+            color: #999;
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+            padding-top: 1rem;
+        }
+
+        .robot-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .automation-detected {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #ffc107;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            .error-404 h1 { font-size: 3rem; }
+            .error-404 h2 { font-size: 1.5rem; }
+            .error-404 { padding: 30px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="error-404" data-status="404">
+        <div class="robot-icon">🤖</div>
+        <h1>404</h1>
+        <h2>Not Found</h2>
+        <p>The requested resource could not be found on this server.</p>
+        
+        <div class="automation-detected">
+            <strong>⚠️ Automated Access Detected</strong><br>
+            This resource is not available for automated browsers or web scrapers.
+        </div>
+        
+        <p>If you are a human user, please visit our <a href="/" style="color: #667eea;">homepage</a>.</p>
+        
+        <div class="error-code">
+            HTTP Status: 404 Not Found<br>
+            Server: GitHub Pages<br>
+            <small>Timestamp: <span id="timestamp"></span></small>
+        </div>
+    </div>
+
+    <script>
+        // Set timestamp
+        document.getElementById('timestamp').textContent = new Date().toISOString();
+        
+        // Log for debugging
+        console.error('HTTP 404 - Not Found: Automated browser detected and redirected');
+        console.log('This is the official 404 page with proper HTTP status code');
+        
+        // Set body attributes for automation tools
+        document.body.setAttribute('data-status-code', '404');
+        document.body.setAttribute('data-error-type', 'not-found');
+        document.body.setAttribute('data-automation-detected', 'true');
+        
+        // Prevent back navigation for automation tools
+        if (window.history && window.history.pushState) {
+            window.history.pushState(null, '404 Not Found', '/404');
+            window.addEventListener('popstate', function() {
+                window.history.pushState(null, '404 Not Found', '/404');
+            });
+        }
+    </script>
+</body>
+</html> 

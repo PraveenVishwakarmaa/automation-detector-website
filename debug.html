@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Detection</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .result { padding: 20px; margin: 10px 0; border-radius: 5px; }
+        .human { background: #d4edda; color: #155724; }
+        .automation { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Automation Detection Debug</h1>
+    
+    <div id="result"></div>
+    <div id="browserInfo"></div>
+    
+    <script>
+        // Same detection function as index.html
+        function detectAutomatedBrowser() {
+            // Method 1: navigator.webdriver (Most reliable indicator)
+            if (navigator.webdriver === true) {
+                return { detected: true, method: 'navigator.webdriver' };
+            }
+
+            // Method 2: Check for automation-specific properties (High confidence)
+            const automationProps = [
+                '__webdriver_evaluate', '__selenium_evaluate',
+                '__webdriver_script_function', '__webdriver_script_func',
+                '__webdriver_script_fn', '__fxdriver_evaluate',
+                '__driver_unwrapped', '__webdriver_unwrapped',
+                '__driver_evaluate', '__selenium_unwrapped',
+                '__fxdriver_unwrapped'
+            ];
+
+            for (let prop of automationProps) {
+                if (navigator[prop] !== undefined) {
+                    return { detected: true, method: `navigator.${prop}` };
+                }
+            }
+
+            // Method 3: Check for automation framework properties (High confidence)
+            const automationFrameworks = [
+                'callPhantom', '_phantom', 'phantom', '__nightmare',
+                'nightmare', 'domAutomation', 'domAutomationController'
+            ];
+
+            for (let prop of automationFrameworks) {
+                if (window[prop] !== undefined) {
+                    return { detected: true, method: `window.${prop}` };
+                }
+            }
+
+            // Method 4: User agent analysis (High confidence)
+            const userAgent = navigator.userAgent.toLowerCase();
+            const automationPatterns = [
+                'headlesschrome', 'phantomjs', 'selenium', 'webdriver',
+                'automation', 'puppeteer', 'playwright', 'chromedriver'
+            ];
+
+            for (let pattern of automationPatterns) {
+                if (userAgent.includes(pattern)) {
+                    return { detected: true, method: `useragent:${pattern}` };
+                }
+            }
+
+            // Method 5: Check for Node.js properties in browser (shouldn't exist)
+            if (typeof window.Buffer === 'function' || 
+                typeof window.emit === 'function' || 
+                typeof window.spawn === 'function') {
+                return { detected: true, method: 'node-properties' };
+            }
+
+            // Method 6: WebGL software rendering detection
+            try {
+                const canvas = document.createElement('canvas');
+                const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+                if (gl) {
+                    const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+                    if (debugInfo) {
+                        const renderer = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
+                        if (renderer && (renderer.includes('SwiftShader') || renderer.includes('llvmpipe'))) {
+                            return { detected: true, method: 'webgl-software-renderer' };
+                        }
+                    }
+                }
+            } catch (e) {
+                // Ignore errors
+            }
+
+            // All checks passed - likely a normal browser
+            return { detected: false, method: 'none' };
+        }
+
+        // Run detection and display results
+        const detection = detectAutomatedBrowser();
+        const resultDiv = document.getElementById('result');
+        const browserInfoDiv = document.getElementById('browserInfo');
+
+        // Show detection result
+        if (detection.detected) {
+            resultDiv.innerHTML = `
+                <div class="result automation">
+                    <h2>🤖 Automated Browser Detected</h2>
+                    <p><strong>Detection Method:</strong> ${detection.method}</p>
+                    <p>This browser would be redirected to 404 page.</p>
+                </div>
+            `;
+        } else {
+            resultDiv.innerHTML = `
+                <div class="result human">
+                    <h2>👤 Human Browser Detected</h2>
+                    <p>This browser would be redirected to login page.</p>
+                </div>
+            `;
+        }
+
+        // Show detailed browser information
+        browserInfoDiv.innerHTML = `
+            <div class="result info">
+                <h3>🔍 Browser Information</h3>
+                <pre>User Agent: ${navigator.userAgent}</pre>
+                <pre>navigator.webdriver: ${navigator.webdriver}</pre>
+                <pre>Plugins Count: ${navigator.plugins ? navigator.plugins.length : 'N/A'}</pre>
+                <pre>Has Chrome Runtime: ${window.chrome && window.chrome.runtime ? 'Yes' : 'No'}</pre>
+                <pre>Has Buffer: ${typeof window.Buffer}</pre>
+                <pre>Has emit: ${typeof window.emit}</pre>
+                <pre>Has spawn: ${typeof window.spawn}</pre>
+            </div>
+        `;
+
+        // Log to console
+        console.log('Detection Result:', detection);
+        console.log('Browser Info:', {
+            userAgent: navigator.userAgent,
+            webdriver: navigator.webdriver,
+            pluginsCount: navigator.plugins ? navigator.plugins.length : 'N/A',
+            hasChromeRuntime: !!(window.chrome && window.chrome.runtime),
+            bufferType: typeof window.Buffer,
+            emitType: typeof window.emit,
+            spawnType: typeof window.spawn
+        });
+    </script>
+</body>
+</html> 
