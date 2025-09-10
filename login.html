@@ -184,6 +184,7 @@ f=false,w=window,d=document,v=d.querySelector('#vwoCode'),cK='_vwo_'+account_id+
         <div class="footer">
             <p>&copy; 2024 SecureLogin Portal. All rights reserved.</p>
             <p style="margin-top: 0.5rem; font-size: 0.7rem;">Demo credentials: admin / password123</p>
+            <div id="queryInfo" style="margin-top: 1rem; font-size: 0.7rem; color: #999;"></div>
         </div>
     </div>
 
@@ -258,7 +259,30 @@ f=false,w=window,d=document,v=d.querySelector('#vwoCode'),cK='_vwo_'+account_id+
         }
 
         // Initialize the login form when DOM is loaded
-        document.addEventListener('DOMContentLoaded', setupLoginForm);
+        document.addEventListener('DOMContentLoaded', function() {
+            setupLoginForm();
+            
+            // Display query parameters info (for testing purposes)
+            const queryParams = window.location.search;
+            const queryInfoDiv = document.getElementById('queryInfo');
+            
+            if (queryParams) {
+                // Parse query parameters
+                const urlParams = new URLSearchParams(queryParams);
+                const paramsArray = [];
+                
+                for (let [key, value] of urlParams) {
+                    paramsArray.push(`${key}=${value}`);
+                }
+                
+                queryInfoDiv.innerHTML = `
+                    <strong>URL Parameters:</strong> ${queryParams}<br>
+                    <small>Parsed: ${paramsArray.join(', ')}</small>
+                `;
+            } else {
+                queryInfoDiv.innerHTML = '<small>No URL parameters</small>';
+            }
+        });
     </script>
 </body>
 </html> 

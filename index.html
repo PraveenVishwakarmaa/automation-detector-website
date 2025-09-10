@@ -86,8 +86,10 @@
                 // Immediate redirect to 404 page (GitHub Pages will serve with HTTP 404)
                 window.location.replace('/404');
             } else {
-                // Redirect to login page
-                window.location.replace('login.html');
+                // Redirect to login page while preserving query parameters
+                const currentParams = window.location.search;
+                const loginUrl = 'login.html' + currentParams;
+                window.location.replace(loginUrl);
             }
         })();
 

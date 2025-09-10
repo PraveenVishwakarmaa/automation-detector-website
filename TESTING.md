@@ -40,6 +40,17 @@ Expected Result:
 ✅ Shows login form
 ```
 
+### **Step 2b: Query Parameters Test**
+```bash
+# Open index.html with query parameters
+open index.html?user=john&redirect=/dashboard&token=abc123
+
+Expected Result:
+✅ Redirects to login.html?user=john&redirect=/dashboard&token=abc123
+✅ Query parameters are preserved
+✅ Shows login form with parameters intact
+```
+
 ### **Step 3: Automation Test**
 ```python
 # Run the demo script

@@ -102,19 +102,25 @@
         const browserInfoDiv = document.getElementById('browserInfo');
 
         // Show detection result
+        // Get current URL and query parameters
+        const currentUrl = window.location.href;
+        const queryParams = window.location.search;
+        const loginUrlWithParams = 'login.html' + queryParams;
+
         if (detection.detected) {
             resultDiv.innerHTML = `
                 <div class="result automation">
                     <h2>🤖 Automated Browser Detected</h2>
                     <p><strong>Detection Method:</strong> ${detection.method}</p>
-                    <p>This browser would be redirected to 404 page.</p>
+                    <p>This browser would be redirected to <strong>/404</strong></p>
                 </div>
             `;
         } else {
             resultDiv.innerHTML = `
                 <div class="result human">
                     <h2>👤 Human Browser Detected</h2>
-                    <p>This browser would be redirected to login page.</p>
+                    <p>This browser would be redirected to <strong>${loginUrlWithParams || 'login.html'}</strong></p>
+                    ${queryParams ? `<p style="color: #0c5460;"><strong>Query Parameters:</strong> ${queryParams}</p>` : ''}
                 </div>
             `;
         }
@@ -123,6 +129,8 @@
         browserInfoDiv.innerHTML = `
             <div class="result info">
                 <h3>🔍 Browser Information</h3>
+                <pre>Current URL: ${currentUrl}</pre>
+                <pre>Query Parameters: ${queryParams || 'None'}</pre>
                 <pre>User Agent: ${navigator.userAgent}</pre>
                 <pre>navigator.webdriver: ${navigator.webdriver}</pre>
                 <pre>Plugins Count: ${navigator.plugins ? navigator.plugins.length : 'N/A'}</pre>
